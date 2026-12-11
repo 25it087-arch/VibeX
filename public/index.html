@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VibeX – Subscription Plans</title>
+<style>
+  :root{
+    --bg:#0a0a14; --nav:#0d0d1a; --card:#12121f; --line:#23233a;
+    --pink:#ff2d75; --text:#ffffff; --muted:#9a9ab0; --red:#ff6b6b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  nav{background:var(--nav);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:14px 60px}
+  .logo{font-size:22px;font-weight:700}.logo span{color:var(--pink)}
+  nav a{color:var(--text);text-decoration:none;font-size:13px;font-weight:600;margin-left:26px}
+  .hero{background:linear-gradient(120deg,#2a0f24 0%,#14102b 55%,#0d0d22 100%);padding:70px 60px;border-bottom:1px solid var(--line)}
+  .hero h1{font-size:46px;line-height:1.15;max-width:520px}
+  .hero h1 em{font-style:normal;color:var(--pink)}
+  .hero p{margin-top:14px;color:var(--muted);font-size:15px}
+  .wrap{padding:50px 60px}
+  .wrap h2{font-size:26px;margin-bottom:28px}.wrap h2 em{font-style:normal;color:var(--pink)}
+  .mine{background:var(--card);border:1px solid var(--pink);border-radius:12px;padding:22px 26px;max-width:1000px;margin-bottom:34px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  .mine h3{font-size:18px;margin-bottom:6px}
+  .mine p{color:var(--muted);font-size:14px;line-height:1.6}
+  .mine button{width:auto;padding:10px 22px;background:transparent;border:1px solid var(--red);color:var(--red)}
+  .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;max-width:1000px}
+  .plan{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:26px;position:relative}
+  .plan.pop{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}
+  .tag{position:absolute;top:-11px;right:18px;background:var(--pink);font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px}
+  .plan h3{font-size:18px}
+  .price{font-size:34px;font-weight:700;margin:12px 0 4px}.price small{font-size:14px;color:var(--muted);font-weight:400}
+  ul{list-style:none;margin:18px 0 24px}
+  li{color:var(--muted);font-size:14px;padding:7px 0;border-bottom:1px solid var(--line)}
+  li::before{content:"✓ ";color:var(--pink);font-weight:700}
+  button{width:100%;background:var(--pink);color:#fff;border:0;border-radius:999px;padding:12px;font-weight:700;font-size:14px;cursor:pointer}
+  button:hover{filter:brightness(1.12)}
+  button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  button:disabled{opacity:.55;cursor:default;filter:none}
+  .plan:not(.pop) button{background:transparent;border:1px solid var(--pink);color:var(--pink)}
+  #msg{margin-top:24px;color:var(--muted);font-size:14px;min-height:20px}
+  @media(max-width:700px){nav,.hero,.wrap{padding-left:20px;padding-right:20px}.hero h1{font-size:34px}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">Vibe<span>X</span></div>
+  <div><a href="#">Home</a><a href="#">Movies</a><a href="#">Web Series</a><a href="/">Plans</a><a href="/history.html">History</a></div>
+</nav>
+
+<header class="hero">
+  <h1>Pick your plan. <em>Start watching.</em></h1>
+  <p>Movies and series in Tamil, English and Hindi. Cancel anytime.</p>
+</header>
+
+<main class="wrap">
+  <div id="mine"></div>
+  <h2>Choose Your <em>Plan</em></h2>
+  <div class="plans" id="plans"></div>
+  <div id="msg" role="status"></div>
+</main>
+
+<script>
+  const box = document.getElementById("plans");
+  const msg = document.getElementById("msg");
+  const mine = document.getElementById("mine");
+  const token = localStorage.getItem("token");
+  const userName = localStorage.getItem("name");
+  const authHeader = { "Authorization": "Bearer " + token };
+
+  const navLinks = document.querySelector("nav div:last-child");
+  if (token) {
+    navLinks.insertAdjacentHTML("beforeend",
+      `<a href="#">Hi, ${userName}</a><a href="#" id="logout">Log out</a>`);
+    document.getElementById("logout").onclick = (e) => {
+      e.preventDefault();
+      localStorage.clear();
+      location.reload();
+    };
+  } else {
+    navLinks.insertAdjacentHTML("beforeend", `<a href="/login.html">Log in</a>`);
+  }
+
+  function fmt(date) {
+    return new Date(date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  }
+
+  async function load(message) {
+    try {
+      const plans = await (await fetch("/api/plans")).json();
+      let status = null;
+      if (token) {
+        const r = await fetch("/api/subscription/status", { headers: authHeader });
+        if (r.ok) status = await r.json();
+        else { localStorage.clear(); location.reload(); return; }
+      }
+      render(plans, status);
+      msg.textContent = message || (status && !status.plan ? "You have no active plan yet. Choose one below." : "");
+    } catch {
+      msg.textContent = "Could not load plans. Please check the server.";
+    }
+  }
+
+  function render(plans, status) {
+    const current = status && status.plan ? status.plan : null;
+
+    if (current) {
+      mine.innerHTML = `
+        <div class="mine">
+          <div>
+            <h3>My subscription: ${current.name} (₹${current.price}/month)</h3>
+            <p>Started on ${fmt(status.startedAt)}<br>Renews on ${fmt(status.renewsAt)} (${status.daysLeft} days left)</p>
+          </div>
+          <button id="cancelBtn">Cancel subscription</button>
+        </div>`;
+      document.getElementById("cancelBtn").onclick = cancelPlan;
+    } else {
+      mine.innerHTML = "";
+    }
+
+    box.innerHTML = "";
+    plans.forEach(p => {
+      const isCurrent = current && current.id === p.id;
+      const label = isCurrent ? "Current plan"
+        : current ? `Switch to ${p.name}` : `Subscribe to ${p.name}`;
+      const d = document.createElement("div");
+      d.className = "plan" + (p.pop ? " pop" : "");
+      d.innerHTML = (p.pop ? '<div class="tag">Most popular</div>' : '') +
+        `<h3>${p.name}</h3><div class="price">₹${p.price}<small> / month</small></div>` +
+        `<ul>${p.features.map(f => `<li>${f}</li>`).join("")}</ul>` +
+        `<button>${label}</button>`;
+      const btn = d.querySelector("button");
+      btn.disabled = isCurrent;
+      btn.onclick = () => subscribe(p);
+      box.appendChild(d);
+    });
+  }
+
+  async function subscribe(plan) {
+    if (!token) { window.location.href = "/login.html"; return; }
+    const res = await fetch("/api/subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...authHeader },
+      body: JSON.stringify({ planId: plan.id })
+    });
+    const data = await res.json();
+    if (res.status === 401) { localStorage.clear(); window.location.href = "/login.html"; return; }
+    load(data.message || data.error);
+  }
+
+  async function cancelPlan() {
+    if (!confirm("Cancel your subscription?")) return;
+    const res = await fetch("/api/cancel", { method: "POST", headers: authHeader });
+    const data = await res.json();
+    load(data.message || data.error);
+  }
+
+  load();
+</script>
+</body>
+</html>
