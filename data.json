@@ -1,0 +1,76 @@
+{
+  "users": [
+    {
+      "id": 1796989513868,
+      "name": "Rubika",
+      "email": "25it087@rmkec.ac.in",
+      "salt": "c7fbf270420cdb95f4bc059d812b859a",
+      "hash": "ae86938f3bc7cc07798dcdb85092c37df7198f4fef3feb93fc0fa37629255d74621c256a9e2f48d6a415d3d81b413fcef4110a180946caa298efc14ef05d07c1",
+      "planId": 2,
+      "subscribedAt": "2026-12-11T11:53:56.232Z"
+    },
+    {
+      "id": 1796990187620,
+      "name": "Rubika",
+      "email": "25it114@rmkec.ac.in",
+      "salt": "73ec4cd4915200d6721c634d0be82887",
+      "hash": "a71a7a47cbf0010deb7bf953d17d9267551086186cede4b93a786b405bc4ddba4b4567ec9e7ca8eb5de1283283612c01291f63f197e10b6f4e884a80a02b9e14",
+      "planId": 2,
+      "subscribedAt": "2026-12-11T13:56:48.446Z",
+      "history": [
+        {
+          "action": "switched",
+          "plan": "Standard",
+          "price": 299,
+          "date": "2026-12-11T12:56:15.471Z"
+        },
+        {
+          "action": "switched",
+          "plan": "Premium",
+          "price": 499,
+          "date": "2026-12-11T12:56:18.263Z"
+        },
+        {
+          "action": "cancelled",
+          "plan": "Premium",
+          "price": 499,
+          "date": "2026-12-11T13:04:17.075Z"
+        },
+        {
+          "action": "subscribed",
+          "plan": "Basic",
+          "price": 199,
+          "date": "2026-12-11T13:04:32.948Z"
+        },
+        {
+          "action": "switched",
+          "plan": "Standard",
+          "price": 299,
+          "date": "2026-12-11T13:04:36.999Z"
+        },
+        {
+          "action": "cancelled",
+          "plan": "Standard",
+          "price": 299,
+          "date": "2026-12-11T13:56:41.595Z"
+        },
+        {
+          "action": "subscribed",
+          "plan": "Basic",
+          "price": 199,
+          "date": "2026-12-11T13:56:44.746Z"
+        },
+        {
+          "action": "switched",
+          "plan": "Standard",
+          "price": 299,
+          "date": "2026-12-11T13:56:48.446Z"
+        }
+      ]
+    }
+  ],
+  "sessions": {
+    "d4bb1419c17a0876a0417c141da263d149896a34ab4908f8": 1796989513868,
+    "778b90ef8c3df12df31f66fe6557e2454e2fb1650918ab4a": 1796990187620
+  }
+}
